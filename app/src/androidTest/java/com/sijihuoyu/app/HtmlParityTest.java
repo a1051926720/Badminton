@@ -100,7 +100,7 @@ public final class HtmlParityTest {
         }
     }
 
-    private void capture(String name) throws Exception {
+    private void awaitVisualState() throws Exception {
         CountDownLatch visualState = new CountDownLatch(1);
         instrumentation.runOnMainSync(() -> {
             if (webView.getVisibility() != View.VISIBLE) { visualState.countDown(); return; }
@@ -112,6 +112,10 @@ public final class HtmlParityTest {
         assertTrue("WebView compositor reached the current DOM", visualState.await(30, TimeUnit.SECONDS));
         instrumentation.runOnMainSync(webView::invalidate);
         instrumentation.waitForIdleSync();
+    }
+
+    private void capture(String name) throws Exception {
+        awaitVisualState();
         SystemClock.sleep(500);
         JSONObject snapshot = (JSONObject) evaluate("layoutSnapshot()");
         assertTrue("Page overflow: " + name, snapshot.getInt("scrollWidth") <= snapshot.getInt("width") + 1);
@@ -141,7 +145,8 @@ public final class HtmlParityTest {
     }
 
     private void tap(String selector) throws Exception {
-        execute("document.querySelector(" + JSONObject.quote(selector) + ").scrollIntoView({block:'center'})");
+        execute("document.querySelector(" + JSONObject.quote(selector) + ").scrollIntoView({block:'center',behavior:'instant'})");
+        awaitVisualState();
         SystemClock.sleep(400);
         JSONObject point = (JSONObject) evaluate("(()=>{const r=document.querySelector(" + JSONObject.quote(selector)
             + ").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,dpr:devicePixelRatio}})()");
@@ -151,10 +156,11 @@ public final class HtmlParityTest {
         float y = offset[1] + (float)(point.getDouble("y") * point.getDouble("dpr"));
         long now = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            MotionEvent event = MotionEvent.obtain(now, now+40, action, x, y, 0);
+            MotionEvent event = MotionEvent.obtain(now, SystemClock.uptimeMillis(), action, x, y, 0);
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
             assertTrue("Touch injected", instrumentation.getUiAutomation().injectInputEvent(event, true));
             event.recycle();
+            if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(120);
         }
     }
 
@@ -198,14 +204,17 @@ public final class HtmlParityTest {
             }
             check("$('manualAverage').textContent.includes('30.00')", "Manual 420 / 14 = 30.00");
             check("parseCourtLine('15号场 7.56-04.20').end==='04:20'", "Overnight parsing");
-            execute("showTab('fees')");
+            execute("showTab('fees');window.nativeCopyClicked=false;$('copy').addEventListener('click',()=>window.nativeCopyClicked=true,{once:true})");
             tap("#copy");
-            SystemClock.sleep(1000);
+            until("window.nativeCopyClicked===true");
+            until("$('toast').textContent.includes('复制')");
             AtomicReference<String> clipboard = new AtomicReference<>("");
             instrumentation.runOnMainSync(() -> {
                 ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (manager.hasPrimaryClip()) clipboard.set(manager.getPrimaryClip().getItemAt(0).coerceToText(context).toString());
             });
+            save("clipboard-result.json", new JSONObject().put("clicked",evaluate("window.nativeCopyClicked"))
+                .put("toast",evaluate("$('toast').textContent")).put("length",clipboard.get().length()).toString(2));
             assertTrue("Fee details copied to native Android clipboard", clipboard.get().startsWith("四季挥羽｜场地费用明细"));
             checks.put("Native Android clipboard");
 
