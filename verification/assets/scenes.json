@@ -1,0 +1,19 @@
+[
+  {"name":"01-guest-fees","code":"window.scrollTo(0,0)","wait":"currentRole==='guest' && $('archiveFees').hidden && $('importPeople').hidden"},
+  {"name":"02-login","code":"$('loginButton').click()","wait":"$('loginDialog').open"},
+  {"name":"03-fees","code":"$('loginRole').value='root';$('loginPassword').value='root-test';$('loginForm').requestSubmit()","wait":"currentRole==='root' && !cloudTask && history.length===118"},
+  {"name":"04-fee-rules","code":"$('feeRules').open=true;window.scrollTo(0,0)","wait":"$('feeRules').open"},
+  {"name":"05-courts","code":"$('feeRules').open=false;$('courtText').value='15号场 7.56-04.20\\n2号场 7:50-11\\n3号场 8:10～10:30\\n1号场 20:40 至 24:00';$('importCourts').click();$('people').value='14';$('people').dispatchEvent(new Event('input'));$('sessionDate').value='2026-11-29';$('sessionDate').dispatchEvent(new Event('change'));$('courtList').scrollIntoView({block:'start'});window.scrollBy(0,-12)","wait":"$('courtList').children.length===4"},
+  {"name":"06-fee-result","code":"$('manualTotal').value='420';$('manualTotal').dispatchEvent(new Event('input'));$('feesPanel').querySelectorAll('.card')[2].scrollIntoView({block:'start'});window.scrollBy(0,-12)","wait":"$('manualAverage').textContent.includes('30.00')"},
+  {"name":"07-people","code":"showTab('people');$('rosterText').value=$('rosterText').placeholder;$('parseRoster').click();window.scrollTo(0,0)","wait":"!$('peoplePanel').hidden"},
+  {"name":"08-calendar","code":"showTab('calendar');calendarMonth='2026-11';renderCalendar();window.scrollTo(0,0)","wait":"$('calendarGrid').children.length>7"},
+  {"name":"09-stats","code":"$('statsDate').value='2026-11-30';showTab('stats');window.scrollTo(0,0)","wait":"$('attendanceTable').querySelector('table')!==null"},
+  {"name":"10-attendance","code":"$('attendanceTable').scrollIntoView({block:'start'});window.scrollBy(0,-12)","wait":"!$('statsPanel').hidden"},
+  {"name":"11-member-fees","code":"document.querySelector('#statsFeeView [data-view=members]').click();$('statsFeeTable').scrollIntoView({block:'start'});window.scrollBy(0,-12)","wait":"$('statsFeeTable').querySelectorAll('th').length===4"},
+  {"name":"12-players","code":"showTab('players');window.scrollTo(0,0)","wait":"!$('playersPanel').hidden"},
+  {"name":"13-manage-people","code":"showTab('manage');changeManagementSection('people');window.scrollTo(0,0)","wait":"$('managedPeopleRows').children.length>0"},
+  {"name":"14-manage-archives","code":"changeManagementSection('archives');window.scrollTo(0,0)","wait":"!$('managePanel').hidden"},
+  {"name":"15-backups","code":"changeManagementSection('backups');window.scrollTo(0,0)","wait":"!cloudTask"},
+  {"name":"16-archive-editor","code":"changeManagementSection('archives');openArchiveEditor(history[history.length-1].id)","wait":"$('archiveEditorDialog').open"},
+  {"name":"17-stadium","code":"$('closeArchiveEditor').click();showTab('calendar');calendarMonth='2026-11';selectedHistoryDate='2026-11-30';renderCalendar();$('viewArena').click();$('arenaFieldView').click();$('arenaCard').scrollIntoView({block:'start'});window.scrollBy(0,-12)","wait":"!$('arenaCard').hidden && $('arenaCanvas').width>0"}
+]
