@@ -208,14 +208,16 @@ public final class HtmlParityTest {
             instrumentation.runOnMainSync(activity::onBackPressed);
             until("!document.fullscreenElement && !document.body.classList.contains('arena-expanded')");
 
-            execute("showTab('fees');$('people').value='14';$('people').dispatchEvent(new Event('input'));$('manualTotal').value='420';$('manualTotal').dispatchEvent(new Event('input'))");
+            execute("showTab('fees');$('people').value='14';$('people').dispatchEvent(new Event('input'));$('manualTotal').value='420';$('manualTotal').dispatchEvent(new Event('input'));window.nativeReloadMarker=true");
             instrumentation.runOnMainSync(webView::reload);
-            until("typeof currentRole!=='undefined' && document.querySelector('#people')?.value==='14'");
+            until("document.readyState==='complete' && !window.nativeReloadMarker && typeof currentRole!=='undefined' && document.querySelector('#people')?.value==='14'");
             check("$('manualTotal').value==='420' && $('sessionDate').value==='2026-11-29' && $('courtList').children.length===4", "Settings survive page reload");
             save("result.json", new JSONObject().put("result","PASS").put("profile",profile).put("checks",checks)
                 .put("scenes",scenes.length()).put("releaseApk",true).put("realCloudWrites",0).toString(2));
         } catch (Throwable error) {
-            try { capture("failure"); save("failure.txt",error.toString()); } catch (Exception ignored) { }
+            save("failure.txt", error.toString());
+            try { execute(asset("snapshot.js")); capture("failure"); }
+            catch (Throwable captureError) { save("capture-error.txt", captureError.toString()); }
             throw error;
         } finally {
             instrumentation.runOnMainSync(activity::finish);
