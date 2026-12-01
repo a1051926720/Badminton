@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p verification/output/device verification/output/fonts
+# Tests launch the activity directly; the emulator launcher can ANR when display sizes change.
+adb shell am force-stop com.google.android.apps.nexuslauncher
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb install -r -t app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 adb shell settings put system font_scale 1.0
