@@ -221,7 +221,10 @@ public final class HtmlParityTest {
             execute("showTab('fees');$('people').value='14';$('people').dispatchEvent(new Event('input'));$('manualTotal').value='420';$('manualTotal').dispatchEvent(new Event('input'));window.nativeReloadMarker=true");
             instrumentation.runOnMainSync(webView::reload);
             until("document.readyState==='complete' && !window.nativeReloadMarker && typeof currentRole!=='undefined' && document.querySelector('#people')?.value==='14'");
-            check("$('manualTotal').value==='420' && $('sessionDate').value==='2026-11-29' && $('courtList').children.length===4", "Settings survive page reload");
+            check("$('manualTotal').value==='' && $('sessionDate').value==='2026-11-29' && $('courtList').children.length===4"
+                + " && $('courtList').firstElementChild.querySelector('.start').value==='19:56'"
+                + " && $('courtList').firstElementChild.querySelector('.end').value==='04:20'",
+                "Dates and court times persist; the temporary manual total clears as in the original HTML");
             save("result.json", new JSONObject().put("result","PASS").put("profile",profile).put("checks",checks)
                 .put("scenes",scenes.length()).put("releaseApk",true).put("realCloudWrites",0).toString(2));
         } catch (Throwable error) {
