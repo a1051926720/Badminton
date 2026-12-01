@@ -101,6 +101,16 @@ public final class HtmlParityTest {
     }
 
     private void capture(String name) throws Exception {
+        CountDownLatch visualState = new CountDownLatch(1);
+        instrumentation.runOnMainSync(() -> {
+            if (webView.getVisibility() != View.VISIBLE) { visualState.countDown(); return; }
+            webView.postVisualStateCallback(SystemClock.uptimeMillis(), new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long requestId) { visualState.countDown(); }
+            });
+        });
+        assertTrue("WebView compositor reached the current DOM", visualState.await(30, TimeUnit.SECONDS));
+        instrumentation.runOnMainSync(webView::invalidate);
         instrumentation.waitForIdleSync();
         SystemClock.sleep(500);
         JSONObject snapshot = (JSONObject) evaluate("layoutSnapshot()");
