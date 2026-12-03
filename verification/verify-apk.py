@@ -35,7 +35,7 @@ def resource_path(kind, name, qualifier, suffix):
 
 with ZipFile(apk) as archive:
     actual = hashlib.sha256(archive.read("assets/index.html")).hexdigest()
-    assert actual == expected_html, "Bundled HTML differs from the original v2.9 file"
+    assert actual == expected_html, "Bundled HTML differs from the original v2.10 file"
     assert "classes.dex" in archive.namelist(), "APK must contain executable Android code"
     for source_path, resource in icons["resources"].items():
         source = Path(source_path)

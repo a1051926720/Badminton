@@ -1,11 +1,11 @@
-# 四季挥羽 Android v2.9
+# 四季挥羽 Android v2.10
 
 原版单文件 HTML 使用 Android WebView 加载，保留布局、脚本、人员管理和球馆场景。HTML 的 SHA-256 记录在 `verification/html.sha256`。
 
 - Android 6.0 及以上；建议使用更新后的 Android System WebView。
 - 页面随 APK 内置；Gitee 登录、归档和同步需要网络。
 - 支持复制明细、本地设置保存、全屏球馆和横屏；不申请存储、通讯录等权限。
-- 包名 `com.sijihuoyu.app`，版本 `2.9`，versionCode `29000`；沿用 v2.0 正式签名。
+- 包名 `com.sijihuoyu.app`，版本 `2.10`，versionCode `30000`；沿用 v2.0 正式签名。
 - 正式 APK 采用独立签名，签名材料只保存在 GitHub Actions Secrets 和本机私有构建资料中。
 - 普通、圆形、自适应启动图标及启动画面均使用选定的四季强化版 `07_四季光环.png`，仅缩放与留白，保留白底和完整图案。
 

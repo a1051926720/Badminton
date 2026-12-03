@@ -1,4 +1,4 @@
-name: Build signed Four Seasons Android v2.9
+name: Build signed Four Seasons Android v2.10
 
 on:
   workflow_dispatch:
@@ -52,14 +52,14 @@ jobs:
           python3 verification/verify-apk.py
       - uses: actions/upload-artifact@v4
         with:
-          name: four-seasons-v2.9-apk
+          name: four-seasons-v2.10-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: four-seasons-v2.9-build-report
+          name: four-seasons-v2.10-build-report
           path: verification/output/
           retention-days: 30
       - name: Remove temporary signing key
