@@ -11,91 +11,104 @@
       "pixels": [
         48,
         48
-      ]
+      ],
+      "rgbaSha256": "ddb531c7bcdbeb053f91a56a5f86d3b6d5d7e98394cc7d19e31dc9899197c950"
     },
     "app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
       "sha256": "a6174203e80172e67998c6fd7891e85b8da4ee03d8024154ba68b90d0c337b73",
       "pixels": [
         48,
         48
-      ]
+      ],
+      "rgbaSha256": "2db22a872c6ab9fbe296f1b3dc1a82f98ca0998da34ba6c4aa4ca1f49f7108d8"
     },
     "app/src/main/res/mipmap-hdpi/ic_launcher.png": {
       "sha256": "8132acfe53e6f8ba398ade732d80948928c1bbe677a702bb2e54399cbb9c0b1d",
       "pixels": [
         72,
         72
-      ]
+      ],
+      "rgbaSha256": "66cff448d6133fa82f0dfc98c1a8f35e599e90f9bdccde7b6b474c1e5c03e11c"
     },
     "app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
       "sha256": "3026549067c0cc49e191bcd55a812ee9b1cb2ba2136adbed5312e9471298b68e",
       "pixels": [
         72,
         72
-      ]
+      ],
+      "rgbaSha256": "d507802d0e774a81f28b4df4b7ea3bae3371b6c2450a2df42c187449ccf666cc"
     },
     "app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
       "sha256": "fca49a17a48b36ef3a3462f2113b3f5b0f0e34e6b70305845f887300b5784ca6",
       "pixels": [
         96,
         96
-      ]
+      ],
+      "rgbaSha256": "0f277dad71fd31f04a341d487756d9443ed300d61c2f6b520e82282f6b4348a7"
     },
     "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
       "sha256": "1501f4cd39f60d39e2e535529accda60803b0993d03a70cb8f60b015303e3d69",
       "pixels": [
         96,
         96
-      ]
+      ],
+      "rgbaSha256": "b96207e6ff36b9d7d9888d4fcd544c956ff40948abfe3e9efcb9f4f405db9fae"
     },
     "app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
       "sha256": "73e1ff571b876f7401cf471f6f24d4e99cd638cc06ba7887245aba3ab2ab20c3",
       "pixels": [
         144,
         144
-      ]
+      ],
+      "rgbaSha256": "43fed8e7bbc1f7a8e2dcd13f234f23cffc2b658ad8fa6a736fbac510be5c44d9"
     },
     "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
       "sha256": "13f784b5abb75e3cc3bd09b4d8011051aca7b11e62ed4b136fbd0140b017263c",
       "pixels": [
         144,
         144
-      ]
+      ],
+      "rgbaSha256": "c2d693eb0732c973972776a1232285eb62ccfc024dd6cce3df61467c57549a90"
     },
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
       "sha256": "b375f024d8b63f95d16e2388c6ffe68c098b09384cfd5032093c4d729724b285",
       "pixels": [
         192,
         192
-      ]
+      ],
+      "rgbaSha256": "202ac0f26cf4e7fde3bd26281428030c735d28c3bc4390f4e85e7a471526e55a"
     },
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
       "sha256": "1094a284779d174b91139484a815172459235c99055e7ebf64aa6e7ef4831076",
       "pixels": [
         192,
         192
-      ]
+      ],
+      "rgbaSha256": "7f3073f56a9ad536388dc2cdebd89b0ff92b30ff5c459350061d95c128248934"
     },
     "app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png": {
       "sha256": "a6753b8da0b975b9e8b21db41bf65c432f5f8017a4fe26b5d746567dd301b5c5",
       "pixels": [
         432,
         432
-      ]
+      ],
+      "rgbaSha256": "9882041d1b6100d0a5c9c3c1c47752951c6d0f3d00dcde7dcfd3ac35aaa06d0f"
     },
     "app/src/main/res/drawable-xxxhdpi/app_splash_icon.png": {
       "sha256": "142029b18ba142189a9c21a5b28d0353cd3b88a4efce8cc5093b62140b97a20d",
       "pixels": [
         1152,
         1152
-      ]
+      ],
+      "rgbaSha256": "0ad6268d4e04b86b08e248bbfada4e63ea25565cd6d815dea2df69dc972a9ce3"
     },
     "app/src/main/res/drawable-nodpi/app_logo.png": {
       "sha256": "1717e5bee3efc9950681817fbae6581e38903b7162857132add224808ff3275d",
       "pixels": [
         1254,
         1254
-      ]
+      ],
+      "rgbaSha256": "4bcb7a4f22f202766ac28eec5e2e8368725fda945062a359025b04130e5eebec"
     }
   },
   "maskChecks": [

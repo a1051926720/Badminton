@@ -44,9 +44,11 @@ jobs:
         run: gradle --no-daemon --stacktrace :app:assembleRelease :app:assembleReleaseAndroidTest
       - name: Verify APK signature, version and bundled HTML
         run: |
+          python3 -m pip install --user --disable-pip-version-check Pillow==11.3.0
           mkdir -p verification/output
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk > verification/output/signature.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk > verification/output/apk-manifest.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources app/build/outputs/apk/release/app-release.apk > verification/output/apk-resources.txt
           python3 verification/verify-apk.py
       - uses: actions/upload-artifact@v4
         with:
