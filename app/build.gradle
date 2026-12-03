@@ -10,8 +10,8 @@ android {
         applicationId 'com.sijihuoyu.app'
         minSdk 23
         targetSdk 35
-        versionCode 28000
-        versionName '2.8'
+        versionCode 29000
+        versionName '2.9'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
