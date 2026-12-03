@@ -1,4 +1,4 @@
-name: Build signed Four Seasons Android v2.7
+name: Build signed Four Seasons Android v2.8
 
 on:
   workflow_dispatch:
@@ -52,20 +52,20 @@ jobs:
           python3 verification/verify-apk.py
       - uses: actions/upload-artifact@v4
         with:
-          name: four-seasons-v2.7-apk
+          name: four-seasons-v2.8-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: four-seasons-v2.7-instrumentation
+          name: four-seasons-v2.8-instrumentation
           path: app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: four-seasons-v2.7-build-report
+          name: four-seasons-v2.8-build-report
           path: verification/output/
           retention-days: 30
       - name: Remove temporary signing key
@@ -88,11 +88,11 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@v4
         with:
-          name: four-seasons-v2.7-apk
+          name: four-seasons-v2.8-apk
           path: verification/install/
       - uses: actions/download-artifact@v4
         with:
-          name: four-seasons-v2.7-instrumentation
+          name: four-seasons-v2.8-instrumentation
           path: verification/install/
       - name: Enable emulator acceleration
         run: |
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: four-seasons-v2.7-smoke
+          name: four-seasons-v2.8-smoke
           path: verification/output/
           if-no-files-found: error
           retention-days: 30

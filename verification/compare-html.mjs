@@ -132,7 +132,7 @@ try {
     }
   }
   await fs.writeFile(path.join(output,'layout-comparison.json'),JSON.stringify({result:'PASS',dryRun:dry,reports},null,2));
-  const gallery=`<!doctype html><meta charset="utf-8"><title>四季挥羽 v2.7 APK 布局核验</title><style>body{font:15px system-ui;background:#f3f6f3;color:#174f3b;margin:24px}section{background:white;padding:18px;margin:18px 0;border-radius:14px}figure{display:inline-block;vertical-align:top;width:44%;margin:2%}img{width:100%;border:1px solid #dce6df}summary{cursor:pointer;font-weight:600}</style><h1>四季挥羽 v2.7 APK 布局核验</h1><p>左侧为签名 APK 在 Android 模拟器内的页面，右侧为相同视口下的原版 HTML。截图使用虚拟数据，未修改真实云端记录。</p>`+
+  const gallery=`<!doctype html><meta charset="utf-8"><title>四季挥羽 v2.8 APK 布局核验</title><style>body{font:15px system-ui;background:#f3f6f3;color:#174f3b;margin:24px}section{background:white;padding:18px;margin:18px 0;border-radius:14px}figure{display:inline-block;vertical-align:top;width:44%;margin:2%}img{width:100%;border:1px solid #dce6df}summary{cursor:pointer;font-weight:600}</style><h1>四季挥羽 v2.8 APK 布局核验</h1><p>左侧为签名 APK 在 Android 模拟器内的页面，右侧为相同视口下的原版 HTML。截图使用虚拟数据，未修改真实云端记录。</p>`+
     reports.map(report=>`<h2>${report.profile}</h2>`+report.comparisons.map(scene=>`<section><details><summary>${scene.name} · ${scene.width} × ${scene.height}</summary><figure><figcaption>Android APK</figcaption><img loading="lazy" src="device/${report.profile}/${scene.name}-android.png"></figure><figure><figcaption>原版 HTML</figcaption><img loading="lazy" src="reference/${report.profile}/${scene.name}-html.png"></figure></details></section>`).join('')).join('');
   await fs.writeFile(path.join(output,'layout-review.html'),gallery);
 } finally {server.close();}
