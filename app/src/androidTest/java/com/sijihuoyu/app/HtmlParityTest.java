@@ -190,6 +190,14 @@ public final class HtmlParityTest {
                 }
             });
         });
+        if ("true".equals(InstrumentationRegistry.getArguments().getString("smokeOnly"))) {
+            execute(asset("snapshot.js"));
+            check("isSecureContext && Boolean(crypto.subtle)", "Secure bundled HTML origin");
+            capture("startup");
+            save("smoke-result.json", new JSONObject().put("result", "PASS").put("checks", checks).toString(2));
+            instrumentation.runOnMainSync(activity::finish);
+            return;
+        }
         execute(asset("mock-cloud.js"));
         execute(asset("snapshot.js"));
         check("isSecureContext && Boolean(crypto.subtle)", "Secure local origin supports cloud password hashing");

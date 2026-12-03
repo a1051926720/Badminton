@@ -8,10 +8,11 @@ import {once} from 'node:events';
 
 const root = path.resolve(import.meta.dirname,'..');
 const dry = process.argv.includes('--dry-run');
+const smoke = process.argv.includes('--smoke');
 const output = path.join(root,'verification/output');
 await fs.mkdir(output,{recursive:true});
-const scenes = JSON.parse(await fs.readFile(path.join(root,'verification/assets/scenes.json'),'utf8'));
-const mock = await fs.readFile(path.join(root,'verification/assets/mock-cloud.js'),'utf8');
+const scenes = smoke ? [{name:'startup',code:'void 0',wait:"document.readyState==='complete'"}] : JSON.parse(await fs.readFile(path.join(root,'verification/assets/scenes.json'),'utf8'));
+const mock = smoke ? '' : await fs.readFile(path.join(root,'verification/assets/mock-cloud.js'),'utf8');
 const snapshot = await fs.readFile(path.join(root,'verification/assets/snapshot.js'),'utf8');
 const html = await fs.readFile(path.join(root,'app/src/main/assets/index.html'));
 const server = http.createServer(async (request,response) => {
@@ -55,6 +56,12 @@ try {
       const pending=new Map();let sequence=0;
       socket.addEventListener('message',event=>{
         const message=JSON.parse(event.data);
+        if(smoke && message.method==='Fetch.requestPaused') {
+          const request=message.params;
+          const allowed=request.request.url.startsWith(`http://127.0.0.1:${server.address().port}/`) || /^(data|blob):/.test(request.request.url);
+          rpc(allowed?'Fetch.continueRequest':'Fetch.failRequest',
+            {requestId:request.requestId,...(allowed?{}:{errorReason:'BlockedByClient'})}).catch(error=>errors.push(String(error)));
+        }
         if(message.method==='Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
         if(message.id) {const task=pending.get(message.id);pending.delete(message.id);message.error?task.reject(new Error(message.error.message)):task.resolve(message.result);}
       });
@@ -69,6 +76,8 @@ try {
         throw new Error('Timed out: '+expression);
       }
       await rpc('Runtime.enable');await rpc('Page.enable');
+      if(smoke) await rpc('Emulation.setTimezoneOverride',{timezoneId:'Asia/Shanghai'});
+      if(smoke) await rpc('Fetch.enable',{patterns:[{urlPattern:'*',requestStage:'Request'}]});
       await rpc('Page.addScriptToEvaluateOnNewDocument',{source:mock+'\n'+snapshot});
       const directory=path.join(output,'reference',profile);await fs.mkdir(directory,{recursive:true});
       const comparisons=[];
@@ -123,7 +132,7 @@ try {
     }
   }
   await fs.writeFile(path.join(output,'layout-comparison.json'),JSON.stringify({result:'PASS',dryRun:dry,reports},null,2));
-  const gallery=`<!doctype html><meta charset="utf-8"><title>四季挥羽 v2.0 APK 布局核验</title><style>body{font:15px system-ui;background:#f3f6f3;color:#174f3b;margin:24px}section{background:white;padding:18px;margin:18px 0;border-radius:14px}figure{display:inline-block;vertical-align:top;width:44%;margin:2%}img{width:100%;border:1px solid #dce6df}summary{cursor:pointer;font-weight:600}</style><h1>四季挥羽 v2.0 APK 布局核验</h1><p>左侧为签名 APK 在 Android 模拟器内的页面，右侧为相同视口下的原版 HTML。截图使用虚拟数据，未修改真实云端记录。</p>`+
+  const gallery=`<!doctype html><meta charset="utf-8"><title>四季挥羽 v2.7 APK 布局核验</title><style>body{font:15px system-ui;background:#f3f6f3;color:#174f3b;margin:24px}section{background:white;padding:18px;margin:18px 0;border-radius:14px}figure{display:inline-block;vertical-align:top;width:44%;margin:2%}img{width:100%;border:1px solid #dce6df}summary{cursor:pointer;font-weight:600}</style><h1>四季挥羽 v2.7 APK 布局核验</h1><p>左侧为签名 APK 在 Android 模拟器内的页面，右侧为相同视口下的原版 HTML。截图使用虚拟数据，未修改真实云端记录。</p>`+
     reports.map(report=>`<h2>${report.profile}</h2>`+report.comparisons.map(scene=>`<section><details><summary>${scene.name} · ${scene.width} × ${scene.height}</summary><figure><figcaption>Android APK</figcaption><img loading="lazy" src="device/${report.profile}/${scene.name}-android.png"></figure><figure><figcaption>原版 HTML</figcaption><img loading="lazy" src="reference/${report.profile}/${scene.name}-html.png"></figure></details></section>`).join('')).join('');
   await fs.writeFile(path.join(output,'layout-review.html'),gallery);
 } finally {server.close();}

@@ -1,4 +1,4 @@
-name: Build signed Four Seasons Android v2.6
+name: Build signed Four Seasons Android v2.7
 
 on:
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/signing.p12
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: gradle --no-daemon --stacktrace :app:assembleRelease
+        run: gradle --no-daemon --stacktrace :app:assembleRelease :app:assembleReleaseAndroidTest
       - name: Verify APK signature, version and bundled HTML
         run: |
           mkdir -p verification/output
@@ -50,17 +50,69 @@ jobs:
           python3 verification/verify-apk.py
       - uses: actions/upload-artifact@v4
         with:
-          name: four-seasons-v2.6-apk
+          name: four-seasons-v2.7-apk
           path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-seasons-v2.7-instrumentation
+          path: app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: four-seasons-v2.6-build-report
+          name: four-seasons-v2.7-build-report
           path: verification/output/
           retention-days: 30
       - name: Remove temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/signing.p12"
+
+  smoke:
+    name: Offline Android startup and HTML comparison
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: four-seasons-v2.7-apk
+          path: verification/install/
+      - uses: actions/download-artifact@v4
+        with:
+          name: four-seasons-v2.7-instrumentation
+          path: verification/install/
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify offline startup on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash verification/run-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: four-seasons-v2.7-smoke
+          path: verification/output/
+          if-no-files-found: error
+          retention-days: 30
 
